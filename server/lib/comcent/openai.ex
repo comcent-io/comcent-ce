@@ -1,5 +1,6 @@
 defmodule Comcent.OpenAI do
   require Logger
+  alias Comcent.Models
   alias HTTPoison
 
   @doc """
@@ -23,7 +24,7 @@ defmodule Comcent.OpenAI do
     body =
       Jason.encode!(%{
         "input" => text,
-        "model" => "text-embedding-3-small"
+        "model" => Models.name(:embedding)
       })
 
     case HTTPoison.post(url, body, headers) do
@@ -50,7 +51,7 @@ defmodule Comcent.OpenAI do
   @doc """
   Sends a chat completion request to OpenAI API
   """
-  def chat_completion(messages, temperature \\ 0, model \\ "gpt-4o-mini") do
+  def chat_completion(messages, temperature \\ 0, model \\ Models.name(:chat_default)) do
     config = Application.get_env(:comcent, :openai)
     openai_api_key = config[:api_key]
     url = "#{config[:base_url] || "https://api.openai.com"}/v1/chat/completions"
@@ -60,12 +61,7 @@ defmodule Comcent.OpenAI do
       {"Authorization", "Bearer #{openai_api_key}"}
     ]
 
-    body =
-      Jason.encode!(%{
-        "model" => model,
-        "messages" => messages,
-        "temperature" => temperature
-      })
+    body = chat_body(model, messages, temperature)
 
     case HTTPoison.post(url, body, headers, timeout: 30_000, recv_timeout: 30_000) do
       {:ok, %HTTPoison.Response{status_code: 200, body: resp_body}} ->
@@ -90,5 +86,25 @@ defmodule Comcent.OpenAI do
         Logger.error("HTTP request to OpenAI failed: #{inspect(reason)}")
         {:error, reason}
     end
+  end
+
+  # Every chat call here is an extraction or summary over a transcript, where a
+  # reasoning model's hidden "thinking" adds nothing but latency and output
+  # tokens (billed as output). On a promise-extraction prompt with a ~950-token
+  # transcript, gpt-6-luna at its default (medium) effort took 10.5 s, spent
+  # 643 reasoning tokens and invented a fourth promise; with effort "none" it
+  # took 1.7 s and found the right three.
+  #
+  # With reasoning on, luna models reject any temperature but the default (1)
+  # with a 400, so temperature is only sent when reasoning is off. Models that
+  # do not reason ignore reasoning_effort.
+  defp chat_body(model, messages, temperature) do
+    effort = (Application.get_env(:comcent, :openai) || [])[:reasoning_effort] || "none"
+
+    %{"model" => model, "messages" => messages, "reasoning_effort" => effort}
+    |> then(fn body ->
+      if effort == "none", do: Map.put(body, "temperature", temperature), else: body
+    end)
+    |> Jason.encode!()
   end
 end

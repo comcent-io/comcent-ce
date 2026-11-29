@@ -10,6 +10,7 @@ defmodule Comcent.DailySummary do
   alias Comcent.Repo.Org
   alias Comcent.Repo.CallTranscript
   alias Comcent.OpenAI
+  alias Comcent.Models
   import Ecto.Query
 
   @doc """
@@ -258,7 +259,7 @@ defmodule Comcent.DailySummary do
 
     messages = [%{"role" => "user", "content" => prompt}]
 
-    case OpenAI.chat_completion(messages, 0, "gpt-4.1") do
+    case OpenAI.chat_completion(messages, 0, Models.name(:daily_summary)) do
       {:ok, response_content} ->
         {:ok, response_content}
 
@@ -338,7 +339,11 @@ defmodule Comcent.DailySummary do
 
         prompt = base_prompt <> chunk
 
-        case OpenAI.chat_completion([%{"role" => "user", "content" => prompt}], 0, "gpt-4.1") do
+        case OpenAI.chat_completion(
+               [%{"role" => "user", "content" => prompt}],
+               0,
+               Models.name(:daily_summary)
+             ) do
           {:ok, response_content} ->
             {:cont, {:ok, acc ++ [response_content]}}
 
@@ -377,7 +382,7 @@ defmodule Comcent.DailySummary do
 
     messages = [%{"role" => "user", "content" => final_prompt}]
 
-    case OpenAI.chat_completion(messages, 0, "gpt-4.1") do
+    case OpenAI.chat_completion(messages, 0, Models.name(:daily_summary)) do
       {:ok, response_content} ->
         {:ok, response_content}
 

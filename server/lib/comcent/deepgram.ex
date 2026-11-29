@@ -51,7 +51,7 @@ defmodule Comcent.Deepgram do
       %{
         url: url,
         language: "en",
-        model: "general",
+        model: Comcent.Models.name(:transcription),
         punctuate: true
       }
       |> Jason.encode()

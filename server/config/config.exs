@@ -11,6 +11,17 @@ config :comcent,
   ecto_repos: [Comcent.Repo],
   generators: [timestamp_type: :utc_datetime]
 
+# AI model names, read through Comcent.Models. Vendors retire models (OpenAI
+# shuts gpt-4.1 and gpt-4o-mini down on 14 January 2027, deprecated since 14
+# October 2026), so these are configuration rather than literals at the call
+# sites; config/runtime.exs lets a deployment override each one.
+config :comcent, :models, %{
+  daily_summary: "gpt-6-luna",
+  chat_default: "gpt-6-luna",
+  embedding: "text-embedding-3-small",
+  transcription: "nova-3"
+}
+
 # Configure Elixir to use tzdata for time zone data
 config :elixir, :time_zone_database, Tzdata.TimeZoneDatabase
 

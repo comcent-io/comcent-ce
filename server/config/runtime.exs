@@ -97,7 +97,21 @@ end
 # Base URL is separate from the key check above — self-hosters can point
 # this at any OpenAI-API-compatible endpoint (e.g. a self-hosted LiteLLM
 # proxy) instead of OpenAI directly, even without changing the key.
-config :comcent, :openai, base_url: System.get_env("OPENAI_BASE_URL", "https://api.openai.com")
+config :comcent, :openai,
+  base_url: System.get_env("OPENAI_BASE_URL", "https://api.openai.com"),
+  reasoning_effort: System.get_env("OPENAI_REASONING_EFFORT", "none")
+
+# AI model names. A vendor retirement (OpenAI shuts gpt-4.1 and gpt-4o-mini
+# down on 14 January 2027, deprecated since 14 October 2026) should be a
+# redeploy with a new value here, not a code change, so every name is
+# overridable. The whole map is replaced rather than merged, which is why the
+# defaults from config/config.exs are repeated; keep the two in step.
+config :comcent, :models, %{
+  daily_summary: System.get_env("MODEL_SUMMARY") || "gpt-6-luna",
+  chat_default: System.get_env("MODEL_CHAT") || "gpt-6-luna",
+  embedding: System.get_env("MODEL_EMBEDDING") || "text-embedding-3-small",
+  transcription: System.get_env("MODEL_TRANSCRIPTION") || "nova-3"
+}
 
 # ## Using releases
 #
