@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
@@ -63,7 +63,7 @@ jobs:
           - { name: web-app, dockerfile: docker/Dockerfile-web-app, image: comcent-ce-webapp }
           - { name: sbc,     dockerfile: docker/Dockerfile-sbc,     image: comcent-ce-sbc }
         platform:
-          - { name: linux/amd64, runner: ubuntu-latest,    suffix: amd64 }
+          - { name: linux/amd64, runner: ubuntu-26.04,     suffix: amd64 }
           - { name: linux/arm64, runner: ubuntu-24.04-arm, suffix: arm64 }
     runs-on: ${{ matrix.platform.runner }}
     timeout-minutes: 60
@@ -115,7 +115,7 @@ jobs:
           retention-days: 1
 
   merge:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: [verify, build]
     env:
       SHA: ${{ needs.verify.outputs.sha }}

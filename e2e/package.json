@@ -11,7 +11,7 @@
     "test:report": "playwright show-report"
   },
   "dependencies": {
-    "@playwright/test": "^1.41.1",
+    "@playwright/test": "^1.65.1",
     "dotenv": "^16.3.1",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.11.0",
